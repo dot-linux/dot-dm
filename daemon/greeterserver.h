@@ -49,8 +49,8 @@ private:
     void dropClient();
     void dispatch(const Json &request);
 
-    cutefish::base::LocalServer m_server;
-    std::unique_ptr<cutefish::base::LocalSocket> m_client;
+    dot::base::LocalServer m_server;
+    std::unique_ptr<dot::base::LocalSocket> m_client;
     FrameReader m_reader;
     std::deque<Json> m_queued;
     std::string m_path;

@@ -16,7 +16,7 @@
 #include "base/file.h"
 #include "base/settings.h"
 
-using namespace cutefish;
+using namespace dot;
 
 namespace dm {
 

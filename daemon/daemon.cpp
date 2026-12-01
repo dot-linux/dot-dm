@@ -15,8 +15,8 @@
 #include "sessions.h"
 #include "terminal.h"
 
-using namespace cutefish;
-using cutefish::i18n::tr;
+using namespace dot;
+using dot::i18n::tr;
 
 namespace dm {
 
@@ -115,8 +115,8 @@ bool Daemon::start()
 
     m_bus = base::dbus::Connection::system();
     if (m_bus) {
-        m_object = std::make_unique<base::dbus::Object>(m_bus, "/org/cutefish/DisplayManager",
-                                                        "org.cutefish.DisplayManager");
+        m_object = std::make_unique<base::dbus::Object>(m_bus, "/org/dot/DisplayManager",
+                                                        "org.dot.DisplayManager");
         m_object->addMethod("SwitchToGreeter", "", "",
                             [this](base::dbus::MethodCall &call) { switchToGreeter(call); });
         m_object->addMethod("SetBackgroundPicture", "h", "",
@@ -126,9 +126,9 @@ bool Daemon::start()
         m_object->addMethod("SetLanguage", "a{ss}", "",
                             [this](base::dbus::MethodCall &call) { setLanguage(call); });
     }
-    if (!m_bus || !m_object->publish() || !m_bus->requestName("org.cutefish.DisplayManager"))
+    if (!m_bus || !m_object->publish() || !m_bus->requestName("org.dot.DisplayManager"))
         CF_WARNING(base::LogCategory::defaultCategory())
-                << "Cannot register org.cutefish.DisplayManager; sessions will end on screen";
+                << "Cannot register org.dot.DisplayManager; sessions will end on screen";
 
     if (bootSplashRunning()) {
         m_bootSplash = true;

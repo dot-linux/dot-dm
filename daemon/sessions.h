@@ -8,7 +8,7 @@ namespace dm {
 
 // One entry of wayland-sessions, as sddm and GDM offer it.
 struct SessionEntry {
-    // The file name without ".desktop", e.g. "cutefish-wayland".
+    // The file name without ".desktop", e.g. "dot-wayland".
     std::string id;
     std::string name;
     std::vector<std::string> exec;

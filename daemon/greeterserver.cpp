@@ -7,8 +7,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using namespace cutefish;
-using cutefish::i18n::tr;
+using namespace dot;
+using dot::i18n::tr;
 
 namespace dm {
 

@@ -5,7 +5,7 @@
 
 #include <unistd.h>
 
-using namespace cutefish;
+using namespace dot;
 
 namespace dm {
 

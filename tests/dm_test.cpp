@@ -27,7 +27,7 @@
 #include "daemon/sessions.h"
 #include "daemon/state.h"
 
-using namespace cutefish;
+using namespace dot;
 using namespace std::chrono_literals;
 using dm::Json;
 
@@ -231,15 +231,15 @@ TEST_F(DisplayManagerTest, HiddenMissingOrCommandlessSessionsAreNotOffered)
 TEST_F(DisplayManagerTest, EarlierDirectoriesWinAndIdsNameFilesOnly)
 {
     base::file::TemporaryDirectory system("/tmp", "dm-test");
-    writeFile(directory.path() + "/cutefish.desktop", "[Desktop Entry]\nName=Local\nExec=/bin/true\n");
-    writeFile(system.path() + "/cutefish.desktop", "[Desktop Entry]\nName=System\nExec=/bin/false\n");
+    writeFile(directory.path() + "/dot.desktop", "[Desktop Entry]\nName=Local\nExec=/bin/true\n");
+    writeFile(system.path() + "/dot.desktop", "[Desktop Entry]\nName=System\nExec=/bin/false\n");
     writeFile(directory.path() + "/gnome.desktop", "[Desktop Entry]\nName=GNOME\nExec=/bin/true\nHidden=true\n");
     writeFile(system.path() + "/gnome.desktop", "[Desktop Entry]\nName=GNOME\nExec=/bin/true\n");
     const std::vector<std::string> directories {directory.path(), system.path()};
-    EXPECT_EQ(dm::findSession(directories, "cutefish")->name, "Local");
+    EXPECT_EQ(dm::findSession(directories, "dot")->name, "Local");
     // A hidden local entry masks the system one.
     EXPECT_FALSE(dm::findSession(directories, "gnome"));
-    EXPECT_FALSE(dm::findSession(directories, "../cutefish"));
+    EXPECT_FALSE(dm::findSession(directories, "../dot"));
     EXPECT_FALSE(dm::findSession(directories, ".hidden"));
     EXPECT_FALSE(dm::findSession(directories, ""));
 }
@@ -279,14 +279,14 @@ TEST_F(DisplayManagerTest, StateRemembersTheLastLogin)
     dm::State state(path);
     EXPECT_NE(access(path.c_str(), F_OK), 0);
     state.remember("alice", "gnome");
-    state.remember("bob", "cutefish-wayland");
+    state.remember("bob", "dot-wayland");
     // The keys the login screen reads.
     const base::Settings reread(path);
     EXPECT_EQ(reread.stringValue("Last/User"), "bob");
     EXPECT_EQ(reread.stringValue("Sessions/alice"), "gnome");
-    EXPECT_EQ(reread.stringValue("Sessions/bob"), "cutefish-wayland");
+    EXPECT_EQ(reread.stringValue("Sessions/bob"), "dot-wayland");
     EXPECT_EQ(base::file::read(path).value_or(""),
-              "[Last]\nUser=bob\n\n[Sessions]\nalice=gnome\nbob=cutefish-wayland\n");
+              "[Last]\nUser=bob\n\n[Sessions]\nalice=gnome\nbob=dot-wayland\n");
     // The login screen reads it as its own user.
     struct stat info = {};
     ASSERT_EQ(stat(path.c_str(), &info), 0);
@@ -298,14 +298,14 @@ TEST_F(DisplayManagerTest, ConfigFallsBackToDefaults)
     const dm::Config defaults = dm::Config::load("/nonexistent/dm.conf");
     EXPECT_EQ(defaults.greeterVt, 1);
     EXPECT_EQ(defaults.sessionVt, 2);
-    EXPECT_EQ(defaults.greeterUser, "cutefish-greeter");
-    EXPECT_EQ(defaults.greeterCommand, (std::vector<std::string> {"/usr/bin/cutefish-compositor", "--login"}));
+    EXPECT_EQ(defaults.greeterUser, "dot-greeter");
+    EXPECT_EQ(defaults.greeterCommand, (std::vector<std::string> {"/usr/bin/dot-compositor", "--login"}));
 
     EXPECT_TRUE(defaults.autologinUser.empty());
     EXPECT_FALSE(defaults.autologinRelogin);
 
     writeFile(directory.path() + "/dm.conf",
-              "[Greeter]\nVt=8\nCommand=/usr/bin/cutefish-compositor --login --no-xwayland\n"
+              "[Greeter]\nVt=8\nCommand=/usr/bin/dot-compositor --login --no-xwayland\n"
               "[Session]\nVt=9\nDirectories=/a::/b\n[Daemon]\nRuntimeDirectory=/run/test\n"
               "[Autologin]\nUser=live\nSession=gnome\nRelogin=true\n");
     const dm::Config config = dm::Config::load(directory.path() + "/dm.conf");
@@ -314,7 +314,7 @@ TEST_F(DisplayManagerTest, ConfigFallsBackToDefaults)
     EXPECT_EQ(config.greeterCommand.back(), "--no-xwayland");
     EXPECT_EQ(config.sessionDirectories, (std::vector<std::string> {"/a", "/b"}));
     EXPECT_EQ(config.runtimeDirectory, "/run/test");
-    EXPECT_EQ(config.greeterUser, "cutefish-greeter");
+    EXPECT_EQ(config.greeterUser, "dot-greeter");
     EXPECT_EQ(config.autologinUser, "live");
     EXPECT_EQ(config.autologinSession, "gnome");
     EXPECT_TRUE(config.autologinRelogin);
@@ -576,7 +576,7 @@ TEST_F(HelperTest, HelperProtocolRunsALogin)
     helper.onStarted = [&](const std::string &) { ++started; };
     helper.onFinished = [&] { ++finished; };
 
-    helper.login("cutefish-dm", "alice", true, 2);
+    helper.login("dot-dm", "alice", true, 2);
     ASSERT_TRUE(runUntil([&] { return questions.size() == 1; }));
     EXPECT_EQ(questions.front(), "secret");
     helper.answer(Json("right"));
@@ -604,7 +604,7 @@ TEST_F(HelperTest, AHelperIgnoringTerminationIsKilledAtTheDeadline)
     helper.onStarted = [&](const std::string &) { ++started; };
     helper.onFinished = [&] { ++finished; };
 
-    helper.login("cutefish-dm", "alice", true, 2);
+    helper.login("dot-dm", "alice", true, 2);
     ASSERT_TRUE(runUntil([&] { return questions == 1; }));
     helper.answer(Json("right"));
     ASSERT_TRUE(runUntil([&] { return authenticated == 1; }));
@@ -627,7 +627,7 @@ TEST_F(HelperTest, HelperReportsAWrongPassword)
     helper.onFinished = [&] { ++finished; };
     helper.onQuestion = [&](const std::string &, const std::string &) { ++questions; };
 
-    helper.login("cutefish-dm", "alice", true, 2);
+    helper.login("dot-dm", "alice", true, 2);
     ASSERT_TRUE(runUntil([&] { return questions == 1; }));
     helper.answer(Json("wrong"));
     ASSERT_TRUE(runUntil([&] { return finished == 1; }));
@@ -638,13 +638,13 @@ TEST_F(HelperTest, HelperReportsAWrongPassword)
 
 TEST_F(HelperTest, AHelperThatCannotStartFailsAndFinishes)
 {
-    dm::HelperProcess::setProgram("/nonexistent/cutefish-dm-helper");
+    dm::HelperProcess::setProgram("/nonexistent/dot-dm-helper");
     dm::HelperProcess helper;
     std::vector<std::string> failures;
     int finished = 0;
     helper.onFailed = [&](bool, const std::string &message) { failures.push_back(message); };
     helper.onFinished = [&] { ++finished; };
-    helper.login("cutefish-dm", "alice", true, 2);
+    helper.login("dot-dm", "alice", true, 2);
     EXPECT_TRUE(failures.empty());
     ASSERT_TRUE(runUntil([&] { return finished == 1; }));
     EXPECT_EQ(failures, std::vector<std::string> {"The login helper did not start"});
@@ -765,11 +765,11 @@ TEST_F(DaemonTest, ASessionThatFailsToOpenAnswersNoLaterRequest)
 
 TEST_F(DaemonTest, AutologinStartsTheSessionOncePerBoot)
 {
-    writeFile(directory.path() + "/cutefish-wayland.desktop", "[Desktop Entry]\nName=Cutefish\nExec=/bin/sh\n");
+    writeFile(directory.path() + "/dot-wayland.desktop", "[Desktop Entry]\nName=Dot\nExec=/bin/sh\n");
     config.autologinUser = "alice";
     restart();
     const auto loggedIn = [&] {
-        return base::file::read(config.statePath).value_or("").find("alice=cutefish-wayland") != std::string::npos;
+        return base::file::read(config.statePath).value_or("").find("alice=dot-wayland") != std::string::npos;
     };
     EXPECT_TRUE(runUntil(loggedIn));
 
@@ -786,8 +786,8 @@ class AutologinTest : public DaemonTest
 protected:
     void startWith(int sessionMs, bool relogin)
     {
-        writeFile(directory.path() + "/cutefish-wayland.desktop",
-                  "[Desktop Entry]\nName=Cutefish\nExec=/bin/sh --end-after=" + std::to_string(sessionMs) + "\n");
+        writeFile(directory.path() + "/dot-wayland.desktop",
+                  "[Desktop Entry]\nName=Dot\nExec=/bin/sh --end-after=" + std::to_string(sessionMs) + "\n");
         config.autologinUser = "alice";
         config.autologinRelogin = relogin;
         restart();
@@ -796,7 +796,7 @@ protected:
     // Whether the automatic login has logged in since the last call.
     bool loggedIn()
     {
-        const bool written = base::file::read(config.statePath).value_or("").find("alice=cutefish-wayland")
+        const bool written = base::file::read(config.statePath).value_or("").find("alice=dot-wayland")
                 != std::string::npos;
         if (written)
             std::filesystem::remove(config.statePath);
