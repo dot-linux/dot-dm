@@ -1,9 +1,11 @@
 #include "daemon.h"
 
 #include <algorithm>
+#include <chrono>
 #include <fcntl.h>
 #include <filesystem>
 #include <pwd.h>
+#include <thread>
 #include <unistd.h>
 
 #include "base/event_loop.h"
@@ -55,6 +57,9 @@ static int execute(const std::string &program, const std::vector<std::string> &a
     }
     return exitCode;
 }
+
+// How long the splash gets to fill its bar once the system is up.
+static constexpr std::chrono::milliseconds kSplashFinish {450};
 
 // As GDM does: plymouth gives up the display with its splash left on screen.
 static bool bootSplashRunning()
@@ -132,6 +137,11 @@ bool Daemon::start()
 
     if (bootSplashRunning()) {
         m_bootSplash = true;
+        // The splash's bar runs to the end before it stops drawing, so it is
+        // never left half full while the login screen starts (the Dot splash
+        // answers this status; others ignore it).
+        execute("plymouth", {"update", "--status=dot-boot-done"});
+        std::this_thread::sleep_for(kSplashFinish);
         execute("plymouth", {"deactivate"});
     }
 
