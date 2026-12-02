@@ -20,4 +20,11 @@ int activeVt();
 // logind's ActivateSession: the VT switch plus the DRM and input handover.
 bool activateSession(const std::string &sessionId);
 
+// activateSession from a VT that still shows a frame in KD_GRAPHICS (the boot
+// splash, retained), without first putting it back into text mode: the console
+// would paint the screen black, and the session's compositor carries over
+// whatever is on screen. The VT is taken for the switch (VT_PROCESS) and given
+// back to the kernel in text mode once another VT is in front.
+bool activateSessionKeepingFrame(int fromVt, const std::string &sessionId);
+
 } // namespace dm

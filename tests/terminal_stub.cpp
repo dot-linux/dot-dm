@@ -32,4 +32,9 @@ bool activateSession(const std::string &)
     return true;
 }
 
+bool activateSessionKeepingFrame(int, const std::string &)
+{
+    return true;
+}
+
 } // namespace dm

@@ -521,14 +521,20 @@ void Daemon::launchSession(PendingStart start)
             // An automatic login takes the display from the boot splash itself.
             // A deactivated plymouth never lets its VT go, and once it has quit
             // with its splash retained the VT stays in KD_GRAPHICS with VT_AUTO,
-            // where the kernel ignores every switch away from it.
+            // where the kernel ignores every switch away from it; going back to
+            // text mode first would paint the splash over with the console.
+            // The splash stays on screen through the switch, for the compositor to
+            // carry over and fade into the desktop.
+            bool activated = false;
             if (controlled && std::exchange(m_bootSplash, false)) {
                 execute("plymouth", {"quit", "--retain-splash"});
-                restoreTextMode(activeVt());
+                activated = activateSessionKeepingFrame(activeVt(), id);
+            } else if (controlled) {
+                activated = activateSession(id);
             }
 
             // Never switch to a VT nobody took; end the session instead.
-            if (!controlled || !activateSession(id)) {
+            if (!activated) {
                 CF_WARNING(base::LogCategory::defaultCategory())
                         << "Cannot switch to the session on VT" << m_config.sessionVt << "- ending it";
                 session->terminate();
